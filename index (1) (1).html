@@ -1,0 +1,46 @@
+<!doctype html><html lang="zh-CN"><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><title>闪电屋顶</title>
+<style>*{margin:0;box-sizing:border-box}body{background:#101127;display:grid;place-items:center;height:100vh;height:100dvh;overflow:hidden}canvas{height:min(100dvh,176.19vw);width:min(56.7568dvh,100vw);touch-action:none;user-select:none;-webkit-touch-callout:none;cursor:pointer;box-shadow:0 0 80px #3c255b}</style><canvas width="840" height="1480" aria-label="闪电屋顶，长按蓄力松开跳跃"></canvas><script>
+const canvas=document.querySelector('canvas'),g=canvas.getContext('2d'),D='#15132c',W='#fff9e9',Y='#ffdc39',R='#fb3348',A='#42f4dd',pi=Math.PI,rnd=Math.random;g.scale(2,2);g.lineJoin=g.lineCap='round';
+function paint(c,b){if(c){g.fillStyle=c;g.fill()}if(b){g.lineWidth=b;g.strokeStyle=D;g.stroke()}}
+function box(x,y,w,h,c,b=0,r=0){g.beginPath();g.roundRect(x,y,w,h,r);paint(c,b)}
+function oval(x,y,w,h,c,b=0){g.beginPath();g.ellipse(x,y,w,h,0,0,2*pi);paint(c,b)}
+function poly(p,c,b=0){g.beginPath();for(let i=0;i<p.length;i+=2)g.lineTo(p[i],p[i+1]);g.closePath();paint(c,b)}
+function txt(t,x,y,s,c=W,b=0){g.font=`900 ${s}px system-ui,sans-serif`;g.textAlign='center';g.textBaseline='middle';if(b){g.strokeStyle=D;g.lineWidth=b;g.strokeText(t,x,y)}g.fillStyle=c;g.fillText(t,x,y)}
+function at(x,y,a,fn){g.save();g.translate(x,y);g.rotate(a);fn();g.restore()}
+function bolt(x,y,k,c=Y){at(x,y,0,()=>{g.scale(k,k);poly([-3,-14,9,-14,1,-2,9,-2,-8,16,-3,3,-11,3],c,1.7)})}
+const palettes=[[0x6050ae,0xffacc6,0xffefc5,0xfff5cd,0xb975a1,0x794878,0x342951,0xffb6da],[0x1747aa,0x49cbe9,0xe4ffcf,0xffee84,0x489bbc,0x256487,0x163658,0x40bc80],[0x693795,0xff8052,0xffdf81,0xffe877,0xc96853,0x793453,0x371f4b,0xfa822b],[0x182663,0x608cd1,0xd1f4ff,0xeaffff,0x678cb8,0x355886,0x1c2752,0xe9faff]];
+const wrap=(v,n)=>((v%n)+n)%n;let season=0;
+function city(t,cam){let j=Math.floor(season)%4,f=season%1;f=f*f*(3-2*f);let weights=[0,0,0,0];weights[j]=1-f;weights[(j+1)%4]=f;
+let p=palettes[j].map((a,k)=>{let b=palettes[(j+1)%4][k];return 'rgb('+[16,8,0].map(s=>Math.round(((a>>s)&255)*(1-f)+((b>>s)&255)*f)).join(',')+')'});
+let sky=g.createLinearGradient(0,0,0,455);[0,.54,1].forEach((v,k)=>sky.addColorStop(v,p[k]));box(0,0,420,740,sky);
+let sx=310+19*Math.sin(cam*.001),sy=212+33*weights[2]-19*weights[1];oval(sx,sy,78,78,'#ffffff20');oval(sx,sy,61,61,p[3]);
+for(let n=0;n<5;n++){let cx=wrap(n*233+t*(6+n)-cam*.045,620)-110,cy=150+n*34;g.globalAlpha=.32+weights[1]*.5;oval(cx,cy,53,6,W);oval(cx-18,cy-6,19,11,W);oval(cx+6,cy-9,21,16,W)}g.globalAlpha=1;
+for(let r=0;r<3;r++){let off=cam*[.09,.22,.42][r],width=[35,49,64][r];for(let h=Math.floor(off/width)-1;h<=(off+420)/width;h++){let x=h*width-off,y=345+r*91+Math.sin(h*78+r)*45,c=p[4+r];box(x,y,width+1,740-y,c);box(x+8,y-13,width-15,15,c);if(h%3===0)box(x+16,y-35,2,33,c);g.globalAlpha=weights[3];box(x+6,y-16,width-11,6,W,0,3);g.globalAlpha=1;for(let k=0;k<7;k++)for(let b=0;b<3;b++)if((k+h*b+r)%3)box(x+5+b*width*.29,y+9+k*18,5,8,(k+h)%4?'#ffffff38':'#ffe58caa')}}
+for(let n=0;n<16;n++){let xx=wrap(n*113-cam*.55,510)-45,yy=568+35*Math.sin(n*31);box(xx-3,yy,6,90,p[6]);oval(xx,yy,26,25,p[7]);oval(xx+17,yy+7,17,16,p[7]);oval(xx-15,yy+8,20,18,p[7]);oval(xx-7,yy-12,13,9,'#ffffff48')}
+for(let k=0;k<4;k++){if(!weights[k])continue;g.globalAlpha=weights[k]*.85;for(let n=0;n<(k===3?55:24);n++){let x=wrap(n*137+t*(14+n%6)-cam*.29+12*Math.sin(t+n),480)-30,y=wrap(n*179+t*(k===1?-14:24+n%14),690)-30;if(k===3||k===1)oval(x,y,1+n%3*.55,1+n%3*.55,k===1?'#ffff93':W);else at(x,y,t*1.7+n,()=>{if(k===0)oval(0,0,5,2.6,n%2?'#ffe7f4':'#ff86b7');else poly([-7,1,-2,-2,-3,-6,1,-3,5,-5,4,0,7,3,0,4],n%2?'#f44826':'#ffbf28')})}}g.globalAlpha=1;
+for(let r=0;r<9;r++)for(let i=0;i<25;i++)oval(i*18+r%2*9,r*11,2.6-r*.24,2.6-r*.24,'#12115b44');
+}
+const colors=[Y,A,'#ff89cf','#74baff','#ff9955','#b3f56b'];
+function face(i){let c=colors[i];oval(0,0,33,33,D);oval(0,0,29,29,c);if(i%2===0)poly([-21,-2,-24,-23,-8,-14,8,-14,24,-23,21,1],W,3);box(-21,-15,42,35,D,2,12);if(i===1||i===5)box(-25,-7,50,13,W,2,6);for(let s of [-1,1])at(s*10,1,-s*.25,()=>{if(i===3||i===5)oval(0,0,7,7,c,2);else box(-7,-4,14,8,c,2,3)});if(i===0)bolt(0,-14,.65);if(i===1)poly([-9,-15,0,-27,9,-15],R,2);if(i===2)oval(0,-15,6,6,Y,2);if(i===3)box(-4,-25,8,14,W,2);if(i===4)poly([-7,8,0,19,7,8],Y);if(i===5)box(-9,11,18,3,c)}
+function platform(x,y,w,i){let c=colors[i];at(x,y,0,()=>{box(-w/2+6,7,w-12,349,D,4);box(-w/2+10,18,w-20,90,'#433675',3);for(let k=0;k<6;k++)box(-w/2+14,126+k*28,w-28,12,'#353160');box(-w/2,0,w,18,c,4,4);box(-13,0,26,17,W,2);box(-3,2,6,12,D);at(0,62,0,()=>face(i))})}
+function hero(x,y,a,s){at(x,y-36*s,a,()=>{g.scale(1+(1-s)*.32,s);poly([-8,0,-51,-10,-40,2,-55,10,-5,7],R,3);for(let j of [-1,1]){box(j*10-8,22,16,13,D,2,5);oval(j*17,14,7,10,R,3)}box(-14,2,28,25,'#333256',3,6);bolt(0,14,.65);poly([-21,-19,-24,-41,-5,-29,10,-31,25,-42,22,-13],R,4);box(-26,-32,54,40,R,4,15);box(-20,-19,49,19,D,2,9);box(-12,-13,33,6,A,0,3);bolt(0,-27,.62);box(-18,-27,8,3,'#ffaf93',0,2)})}
+let game,score,best=0,streak,level,x,y,w,i,nx,ny,nw,ni,start,power,travel,age,scroll,stamp=0,fx=[],msg='',ttl=0,lock=null;
+try{best=+localStorage.boltRoof||0}catch{}
+function next(){travel=0;nx=level===0?306:239+rnd()*113;ny=430+rnd()*102;nw=Math.max(84,127-level*2);ni=(i+1+Math.floor(rnd()*5))%6}
+function reset(){game='ready';season=score=streak=level=age=power=scroll=0;x=90;y=506;w=128;i=0;next();fx=[];ttl=0}reset();
+function dist(){return 72+power*240}
+function down(id){if(lock!==null)return;if(game==='over'&&age>.35){reset();return}if(game!=='ready')return;lock=id;game='charge';age=power=0}
+function up(id){if(lock!==id)return;lock=null;if(game!=='charge')return;travel=dist();game='fly';age=0}
+function cancel(){lock=null;if(game==='charge'){game='ready';age=power=0}}
+canvas.onpointerdown=e=>{e.preventDefault();if(e.isPrimary&&e.button===0){canvas.setPointerCapture(e.pointerId);down(e.pointerId)}};canvas.onpointerup=e=>up(e.pointerId);canvas.onpointercancel=cancel;canvas.oncontextmenu=e=>e.preventDefault();window.onkeydown=e=>{if(e.code==='Space'){e.preventDefault();if(!e.repeat)down('k')}};window.onkeyup=e=>{if(e.code==='Space')up('k')};window.onblur=cancel;
+function land(){let err=Math.abs(x+travel-nx);if(err>nw/2){game='fall';age=0;msg=x+travel<nx?'再多蓄一点力':'下次早点松手';ttl=0;return}streak=err<=13?streak+1:0;let pts=streak?Math.min(6,streak+1):1;score+=pts;level++;if(score>best){best=score;try{localStorage.boltRoof=best}catch{}}msg=streak?`正中！ ×${streak}   +${pts}`:`漂亮！ +1`;ttl=.84;for(let k=0;k<22;k++)fx.push([x+travel,ny,rnd()*260-130,-rnd()*320,colors[k%6],.6]);game='slide';age=0;start=nx-x}
+function frame(ms){let dt=Math.min(.05,(ms-stamp)/1000);stamp=ms;age+=dt;ttl-=dt;if(game==='charge')power=1-Math.abs(1-age*1.07%2);if(game==='fly'&&age>=.55){land();start=nx-90}if(game==='fall'&&age>.48){game='over';age=0}let q=Math.min(1,age/.42),shift=game==='slide'?start*q*q*(3-2*q):0;if(game==='slide'&&age>=.42){scroll+=start;x=x+travel-start;y=ny;w=nw;i=ni;shift=0;game='ready';age=power=0;next()}
+season+=((Math.floor(level/5))-season)*(1-Math.exp(-dt*1.65));city(ms/1000,scroll+shift);g.save();g.translate(-shift,0);platform(90,y,w,i);platform(nx,ny,nw,ni);
+let u=game==='fly'?age/.55:['slide','fall','over'].includes(game)?1:0;let hx=x+u*travel,hy=y+(ny-y)*u-640*u*(1-u),a=2*pi*u,s=1;if(game==='charge')s=1-.35*power;if(game==='slide')s=1-.28*Math.sin(Math.min(1,age/.18)*pi);if(game==='fall'){hy+=1450*age*age;a+=age*6}
+if(game==='ready'||game==='charge'){let h=ny-47+Math.sin(ms/145)*5;poly([nx-12,h,nx+12,h,nx,h+14],Y,3)}
+if(game!=='over')hero(hx,hy,a,s);for(let q of fx){q[0]+=q[2]*dt;q[1]+=q[3]*dt;q[3]+=730*dt;q[5]-=dt;box(q[0],q[1],6,6,q[4])}fx=fx.filter(q=>q[5]>0);g.restore();
+at(210,67,-.055,()=>{poly([-165,-28,176,-31,149,28,-176,35],R,5);txt('闪 电 屋 顶',0,1,39,W,7);bolt(-132,0,1.4);bolt(132,0,1.4)});txt('最高 '+best,81,135,18,W,5);txt(score,210,143,57,Y,8);txt('连击 '+streak,341,135,18,W,5);
+if(ttl>0)at(210,219-20*(1-ttl),-.09,()=>txt(msg,0,0,32,Y,7));
+box(32,633,356,82,D,3,18);if(game==='charge'){box(55,653,310,16,'#524963',0,8);box(55,653,310*power,16,Y,0,7);let mark=55+310*(nx-x-72)/240;box(mark-16.8,648,33.6,26,'#42f4ddaa',2,4);txt('进绿区松手！',210,693,18)}else{txt(game==='fly'?'翻滚中！':'按住蓄力  ·  松手跳跃',210,660,23,Y);txt('对准平台白线，连续正中最高 +6',210,693,15)}
+if(game==='over'){box(0,0,420,740,'#111029aa');at(210,356,-.035,()=>{box(-166,-134,332,268,W,6,16);txt('扑通！',0,-85,44,R,3);txt(`${score} 分  /  跨过 ${level} 座屋顶`,0,-22,22,D);txt(msg,0,21,17,D);box(-122,56,244,54,Y,4,9);txt('点击再来一局',0,83,22,D)})}requestAnimationFrame(frame)}requestAnimationFrame(frame)
+</script></html>
